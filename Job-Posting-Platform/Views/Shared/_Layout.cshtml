@@ -1,0 +1,181 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Job_Posting_Platform</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Job_Posting_Platform.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+</head>
+
+<body>
+
+    <form id="autoLogoutForm"
+          method="post"
+          asp-area="Identity"
+          asp-page="/Account/Logout"
+          asp-route-returnUrl="/">
+    </form>
+
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Job_Posting_Platform</a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                        </li>
+
+                        <li class="nav-item">
+                            @if (User.IsInRole("Recruiter"))
+                            {
+                                <a class="nav-link text-dark" asp-area="" asp-controller="RecruiterProfiles" asp-action="Details">Profile</a>
+                            }
+                            else if (User.IsInRole("Applicant"))
+                            {
+                                <a class="nav-link text-dark" asp-area="" asp-controller="ApplicantProfiles" asp-action="Details">Profile</a>
+                            }
+                        </li>
+
+                        @if (User.IsInRole("Recruiter"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="JobPosts" asp-action="Index">My Jobs</a>
+                            </li>
+                        }
+                        else if (User.IsInRole("Applicant"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="JobApplications" asp-action="Index">My Jobs</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="SavedJobs" asp-action="Index">Saved Jobs</a>
+                            </li>
+                            
+                        }
+                    </ul>
+
+                    <partial name="_LoginPartial" />
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2025 - Job_Posting_Platform -
+            <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+        </div>
+    </footer>
+
+    <div id="sessionModal" class="modal fade" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-3">
+
+                <h4 class="text-center mb-2">⚠ Session Expiring</h4>
+
+                <p class="text-center">
+                    Your session will expire in
+                    <span id="logoutCountdown" class="fw-bold text-danger"></span>
+                    seconds.
+                </p>
+
+                <div class="d-flex justify-content-center mt-3">
+                    <button class="btn btn-primary" onclick="keepSessionAlive()">Continue</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+
+    <script>
+        let warningTime = 300000;
+        let logoutTime = 360000;
+
+        let idleTimer;
+        let countdownInterval;
+        let secondsLeft;
+
+        function resetTimers() {
+            clearTimeout(idleTimer);
+            clearInterval(countdownInterval);
+            idleTimer = setTimeout(showSessionWarning, warningTime);
+        }
+
+        function showSessionWarning() {
+            let modalElement = document.getElementById('sessionModal');
+            let modal = new bootstrap.Modal(modalElement);
+            modal.show();
+
+            secondsLeft = Math.floor((logoutTime - warningTime) / 1000);
+            updateCountdownLabel();
+
+            countdownInterval = setInterval(() => {
+                secondsLeft--;
+
+                if (secondsLeft <= 0) {
+                    clearInterval(countdownInterval);
+
+                    let instance = bootstrap.Modal.getInstance(modalElement);
+                    if (instance) instance.hide();
+
+                    document.getElementById("autoLogoutForm").submit();
+
+                    setTimeout(() => window.location.reload(), 1500);
+                }
+
+                updateCountdownLabel();
+            }, 1000);
+        }
+
+        function updateCountdownLabel() {
+            document.getElementById("logoutCountdown").innerText = secondsLeft;
+        }
+
+        function keepSessionAlive() {
+            fetch('/Home/KeepAlive');
+
+            let modalElement = document.getElementById('sessionModal');
+            let instance = bootstrap.Modal.getInstance(modalElement);
+            if (instance) instance.hide();
+
+            resetTimers();
+        }
+
+        ['click', 'mousemove', 'keypress', 'scroll'].forEach(evt => {
+            document.addEventListener(evt, resetTimers);
+        });
+
+        resetTimers();
+    </script>
+
+</body>
+</html>

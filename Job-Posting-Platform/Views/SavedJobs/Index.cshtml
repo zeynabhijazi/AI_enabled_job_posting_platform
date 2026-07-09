@@ -1,0 +1,84 @@
+﻿@model IEnumerable<Job_Posting_Platform.Models.SavedJob>
+
+@{
+    ViewData["Title"] = "Saved Jobs";
+}
+
+<h2 class="mb-4">❤️ Saved Jobs</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        You haven’t saved any jobs yet. Click the ❤️ icon on any job post to save it.
+    </div>
+}
+else
+{
+    <div class="row">
+        @foreach (var item in Model)
+        {
+            var job = item.JobPost;
+            var recruiter = job.RecruiterProfile;
+
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm h-100">
+
+                    <!-- Header -->
+                    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">@job.Title</h5>
+
+                        <!-- Remove from saved -->
+                        <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="m-0 p-0">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove from Saved">
+                                <i class="bi bi-heart-fill"></i>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Body -->
+                    <div class="card-body">
+
+                        <!-- Short description -->
+                        <p class="text-muted">
+                            @job.Description?.Substring(0, Math.Min(job.Description.Length, 120))...
+                        </p>
+
+                        @if (recruiter != null && !string.IsNullOrWhiteSpace(recruiter.CompanyName))
+                        {
+                            <p class="mb-1">
+                                <i class="bi bi-building text-primary"></i>
+                                <strong>@recruiter.CompanyName</strong>
+                            </p>
+                        }
+
+                        <p class="mb-1">
+                            <i class="bi bi-geo-alt-fill text-danger"></i>
+                            <strong>Location:</strong> @job.Location
+                        </p>
+
+                        <p class="mb-1">
+                            <i class="bi bi-calendar-date text-secondary"></i>
+                            <strong>Posted:</strong> @job.PostedAt.ToShortDateString()
+                        </p>
+
+                        <p class="mb-1">
+                            <i class="bi bi-briefcase-fill text-success"></i>
+                            <strong>Type:</strong> @job.JobType
+                        </p>
+
+                        <p class="mb-3">
+                            <i class="bi bi-laptop text-info"></i>
+                            <strong>Mode:</strong> @job.JobMode
+                        </p>
+
+                        <a asp-controller="JobPosts" asp-action="Details" asp-route-id="@job.Id"
+                           class="btn btn-primary w-100">
+                            View Job
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        }
+    </div>
+}

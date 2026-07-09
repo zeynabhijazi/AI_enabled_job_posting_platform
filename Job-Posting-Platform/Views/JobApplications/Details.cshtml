@@ -1,0 +1,93 @@
+﻿@model Job_Posting_Platform.Models.JobApplication
+
+@{
+    ViewData["Title"] = "Application Details";
+}
+
+<div class="container mt-4">
+
+    <h2 class="fw-bold mb-4">
+        <i class="bi bi-file-earmark-text-fill text-primary"></i>
+        Application Details
+    </h2>
+
+    <div class="card shadow-lg border-0">
+        <div class="card-body p-4">
+
+            <!-- Job Title -->
+            <h4 class="fw-bold text-primary mb-3">
+                @Model.JobPost.Title
+            </h4>
+
+            <!-- Applied Date -->
+            <p class="mb-2">
+                <i class="bi bi-calendar-check text-success me-2"></i>
+                <strong>Applied On:</strong>
+                @Model.AppliedAt.ToShortDateString()
+            </p>
+
+            <!-- Status -->
+            <p class="mb-3">
+                <i class="bi bi-flag-fill me-2"></i>
+                <strong>Status:</strong>
+
+                @switch (Model.Status)
+                {
+                    case Job_Posting_Platform.Models.Status.Pending:
+                        <span class="badge bg-warning text-dark">Pending</span>
+                        break;
+
+                    case Job_Posting_Platform.Models.Status.Accepted:
+                        <span class="badge bg-success">Accepted</span>
+                        break;
+
+                    case Job_Posting_Platform.Models.Status.Rejected:
+                        <span class="badge bg-danger">Rejected</span>
+                        break;
+
+                    default:
+                        <span class="badge bg-secondary">Unknown</span>
+                        break;
+                }
+            </p>
+
+            <!-- Job Info -->
+            <hr />
+            <h5 class="fw-semibold text-secondary mb-3">Job Information</h5>
+
+            <p>
+                <i class="bi bi-geo-alt-fill text-danger me-2"></i>
+                <strong>Location:</strong> @Model.JobPost.Location
+            </p>
+
+            <p>
+                <i class="bi bi-card-text me-2"></i>
+                <strong>Description:</strong><br />
+                @Model.JobPost.Description
+            </p>
+
+            @if (!string.IsNullOrWhiteSpace(Model.JobPost.Requirements))
+            {
+                <p>
+                    <i class="bi bi-list-check me-2"></i>
+                    <strong>Requirements:</strong><br />
+                    @Model.JobPost.Requirements
+                </p>
+            }
+
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a asp-action="Index" class="btn btn-outline-secondary btn-lg">
+            <i class="bi bi-arrow-left"></i> Back to Applications
+        </a>
+    </div>
+
+</div>
+
+<style>
+    .card h4 {
+        min-height: 28px;
+    }
+</style>

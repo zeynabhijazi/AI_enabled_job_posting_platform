@@ -1,0 +1,385 @@
+﻿@model Job_Posting_Platform.Models.JobsViewModel
+
+@{
+    ViewData["Title"] = "Home";
+}
+
+<!-- SEARCH BAR -->
+<div class="card shadow-sm p-4 mb-5">
+    <form method="get" asp-action="Index" class="row g-2 align-items-center">
+        <div class="col-md-10">
+            <input type="text" name="search" value="@Context.Request.Query["search"]"
+                   class="form-control form-control-lg"
+                   placeholder="🔍 Search by job title, description, or location...">
+        </div>
+
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-primary btn-lg">Search</button>
+        </div>
+    </form>
+</div>
+
+<!-- FEATURED JOBS -->
+<h2 class="mb-4">🌟 Featured Job Posts</h2>
+
+@if (Model.FeaturedJobs != null && Model.FeaturedJobs.Any())
+{
+    <div class="row mb-5">
+        @foreach (var job in Model.FeaturedJobs)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card border-warning shadow-lg h-100">
+                    <div class="card-body">
+
+                        <h5 class="card-title text-warning fw-bold">⭐ @job.Title</h5>
+
+                        <!-- SAVE + RATING -->
+                        <div class="rating-section mb-2">
+
+                            <!-- ❤️ SAVE JOB HEART -->
+                            @if (User.IsInRole("Applicant"))
+                            {
+                            <div class="save-job-btn text-end mb-2">
+                                <button type="button"
+                                        class="btn btn-sm btn-light border save-btn"
+                                        data-jobid="@job.Id">
+                                    <i class="bi @(Model.SavedJobIds.Contains(job.Id) ? "bi-heart-fill text-danger" : "bi-heart")"></i>
+                                </button>
+                            </div>
+                            }
+
+                            <!-- ⭐ RATING -->
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="rating-display" data-jobid="@job.Id">
+                                    <span class="text-warning fw-bold">★</span>
+                                    <span class="rating-value fw-bold">Loading...</span>
+                                    <span class="rating-count text-muted small">(Loading...)</span>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-warning rate-btn"
+                                        data-bs-toggle="modal" data-bs-target="#ratingModal"
+                                        data-jobid="@job.Id" data-jobtitle="@job.Title">
+                                    Rate
+                                </button>
+                            </div>
+
+                            <p>
+                                Applicants: @(Model.ApplicantCounts.ContainsKey(job.Id) ? Model.ApplicantCounts[job.Id] : 0)
+                            </p>
+                        </div>
+
+                        <!-- JOB DESCRIPTION -->
+                        <p class="card-text text-muted" style="min-height:70px;">
+                            @job.Description?.Substring(0, Math.Min(job.Description.Length, 180))...
+                        </p>
+
+                        <!-- REQUIREMENTS -->
+                        @if (!string.IsNullOrWhiteSpace(job.Requirements))
+                        {
+                            <p class="text-secondary small">
+                                <i class="bi bi-list-check me-1"></i>
+                                <strong>Requirements:</strong>
+                                @job.Requirements.Substring(0, Math.Min(job.Requirements.Length, 120))...
+                            </p>
+                        }
+
+                        <p><strong>Location:</strong> @job.Location</p>
+
+                        <span class="badge bg-warning text-dark mb-2">Premium Featured</span>
+
+                        <a asp-controller="JobPosts" asp-action="Details" asp-route-id="@job.Id"
+                           class="btn btn-warning text-dark w-100">View Job</a>
+
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <p class="text-muted mb-5">No featured job posts yet.</p>
+}
+
+<!-- LATEST JOBS -->
+<h2 class="mb-3">📌 Latest Job Posts</h2>
+
+@if (Model.RegularJobs != null && Model.RegularJobs.Any())
+{
+    <div class="row">
+        @foreach (var job in Model.RegularJobs)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+
+                        <h5 class="card-title fw-bold">@job.Title</h5>
+
+                        <!-- SAVE + RATING -->
+                        <div class="rating-section mb-2">
+
+                            <!-- ❤️ SAVE JOB -->
+                            @if (User.IsInRole("Applicant"))
+                            {
+                            <div class="save-job-btn text-end mb-2">
+                                <button type="button"
+                                        class="btn btn-sm btn-light border save-btn"
+                                        data-jobid="@job.Id">
+                                    <i class="bi @(Model.SavedJobIds.Contains(job.Id) ? "bi-heart-fill text-danger" : "bi-heart")"></i>
+                                </button>
+                            </div>
+                            }
+
+                            <!-- ⭐ RATING -->
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="rating-display" data-jobid="@job.Id">
+                                    <span class="text-warning fw-bold">★</span>
+                                    <span class="rating-value fw-bold">Loading...</span>
+                                    <span class="rating-count text-muted small">(Loading...)</span>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-primary rate-btn"
+                                        data-bs-toggle="modal" data-bs-target="#ratingModal"
+                                        data-jobid="@job.Id" data-jobtitle="@job.Title">
+                                    Rate
+                                </button>
+                            </div>
+
+                            <p>
+                                Applicants: @(Model.ApplicantCounts.ContainsKey(job.Id) ? Model.ApplicantCounts[job.Id] : 0)
+                            </p>
+
+                        </div>
+
+                        <!-- DESCRIPTION -->
+                        <p class="card-text text-muted" style="min-height:70px;">
+                            @job.Description?.Substring(0, Math.Min(job.Description.Length, 180))...
+                        </p>
+
+                        <!-- REQUIREMENTS -->
+                        @if (!string.IsNullOrWhiteSpace(job.Requirements))
+                        {
+                            <p class="text-secondary small">
+                                <i class="bi bi-list-check me-1"></i>
+                                <strong>Requirements:</strong>
+                                @job.Requirements.Substring(0, Math.Min(job.Requirements.Length, 120))...
+                            </p>
+                        }
+
+                        <p><strong>Location:</strong> @job.Location</p>
+
+                        <a asp-controller="JobPosts" asp-action="Details" asp-route-id="@job.Id"
+                           class="btn btn-outline-primary w-100">View Job</a>
+
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <p class="text-muted">No job posts available.</p>
+}
+
+<!-- RATING MODAL -->
+<div class="modal fade" id="ratingModal" tabindex="-1" aria-labelledby="ratingModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="ratingModalLabel">Rate this Job</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body text-center">
+                <input type="hidden" id="currentJobId" />
+
+                <div class="star-rating mb-3">
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        <span class="star" data-rating="@i">☆</span>
+                    }
+                </div>
+
+                <p class="text-muted small">Click a star to rate (1–5)</p>
+                <div id="ratingMessage" class="small mt-2"></div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+
+        /* ---------- RATING SYSTEM ---------- */
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAllRatings();
+            setupRatingModal();
+        });
+
+        async function loadAllRatings() {
+            const displays = document.querySelectorAll('.rating-display');
+            for (const d of displays) {
+                await loadRating(d.dataset.jobid, d);
+            }
+        }
+
+        async function loadRating(jobId, display) {
+            try {
+                const response = await fetch(`/JobPosts/GetRating?jobId=${jobId}`);
+                const data = await response.json();
+
+                display.querySelector('.rating-value').textContent = data.average.toFixed(1);
+                display.querySelector('.rating-count').textContent = `(${data.count} ratings)`;
+            }
+            catch {
+                display.querySelector('.rating-value').textContent = "0.0";
+                display.querySelector('.rating-count').textContent = "(0 ratings)";
+            }
+        }
+
+        function setupRatingModal() {
+            const modal = document.getElementById('ratingModal');
+            const stars = modal.querySelectorAll('.star');
+            let currentRating = 0;
+
+            modal.addEventListener('show.bs.modal', function(evt) {
+                const btn = evt.relatedTarget;
+                const jobId = btn.dataset.jobid;
+                const jobTitle = btn.dataset.jobtitle;
+
+                document.getElementById('currentJobId').value = jobId;
+                document.getElementById('ratingModalLabel').textContent = `Rate: ${jobTitle}`;
+
+                currentRating = 0;
+                stars.forEach(s => { s.textContent = '☆'; s.style.color = '#6c757d'; });
+
+                loadUserRating(jobId);
+            });
+
+            stars.forEach(star => {
+                star.addEventListener('click', function() {
+                    currentRating = parseInt(this.dataset.rating);
+                    updateStars(currentRating);
+                    submitRating(currentRating);
+                });
+                star.addEventListener('mouseenter', function() {
+                    updateStars(parseInt(this.dataset.rating));
+                });
+            });
+
+            modal.querySelector('.star-rating').addEventListener('mouseleave', function() {
+                updateStars(currentRating);
+            });
+        }
+
+        function updateStars(r) {
+            const stars = document.querySelectorAll('#ratingModal .star');
+            stars.forEach((s, i) => {
+                if (i < r) { s.textContent = '★'; s.style.color = '#ffc107'; }
+                else      { s.textContent = '☆'; s.style.color = '#6c757d'; }
+            });
+        }
+
+        async function submitRating(rating) {
+            const jobId = document.getElementById('currentJobId').value;
+
+            const response = await fetch('/JobPosts/Rate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `jobId=${jobId}&rating=${rating}`
+            });
+
+            const data = await response.json();
+            const msg = document.getElementById('ratingMessage');
+
+            if (data.error === "not_authenticated") {
+                msg.textContent = "Please login to rate jobs";
+                msg.className = "small mt-2 text-danger";
+            }
+            else if (data.cancelled) {
+                msg.textContent = "Rating removed";
+                msg.className = "small mt-2 text-success";
+            }
+            else {
+                msg.textContent = "Rating submitted!";
+                msg.className = "small mt-2 text-success";
+            }
+
+            loadAllRatings();
+        }
+
+        async function loadUserRating(jobId) {
+            const response = await fetch(`/JobPosts/GetRating?jobId=${jobId}`);
+            const data = await response.json();
+
+            if (data.userRating > 0)
+                updateStars(data.userRating);
+        }
+
+
+        /* ---------- SAVE JOB (HEART) ---------- */
+
+        document.addEventListener("DOMContentLoaded", function () {
+            document.querySelectorAll(".save-btn").forEach(btn => {
+                btn.addEventListener("click", async function () {
+                    const jobId = this.dataset.jobid;
+                    const icon = this.querySelector("i");
+
+                    const response = await fetch("/SavedJobs/ToggleSave", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                        body: `jobId=${jobId}`
+                    });
+
+                    const data = await response.json();
+
+                    if (data.saved === true) {
+                        icon.classList.remove("bi-heart");
+                        icon.classList.add("bi-heart-fill", "text-danger");
+                    }
+                    else {
+                        icon.classList.remove("bi-heart-fill", "text-danger");
+                        icon.classList.add("bi-heart");
+                    }
+                });
+            });
+        });
+
+    </script>
+
+    <style>
+        .star-rating {
+            font-size: 1.5rem;
+            line-height: 1;
+        }
+
+        .star {
+            cursor: pointer;
+            transition: .2s;
+            margin: 0 2px;
+        }
+
+            .star:hover {
+                transform: scale(1.2);
+            }
+
+        .rating-section {
+            border-bottom: 1px solid #eee;
+            padding-bottom: .5rem;
+        }
+
+        .rating-value {
+            color: #ffc107;
+            margin: 0 5px;
+        }
+
+        .rating-display {
+            min-height: 30px;
+        }
+    </style>
+}
+

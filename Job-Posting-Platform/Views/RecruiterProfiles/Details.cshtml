@@ -1,0 +1,101 @@
+﻿@model Job_Posting_Platform.Models.RecruiterProfile
+
+@{
+    ViewData["Title"] = "Recruiter Profile Details";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">
+            <i class="bi bi-person-badge-fill text-primary"></i>
+            Recruiter Profile
+        </h2>
+
+        @if (Model.Memberships == null || !Model.Memberships.Any())
+        {
+            <a asp-controller="Stripe" asp-action="CreateCheckoutSession" class="btn btn-warning btn-lg shadow-sm">
+                <i class="bi bi-star-fill"></i> Upgrade to Premium
+            </a>
+        }
+        else
+        {
+            var activeMembership = Model.Memberships
+            .Where(m => m.IsActive)
+            .OrderByDescending(m => m.EndDate)
+            .FirstOrDefault();
+
+            if (activeMembership == null)
+            {
+                <a asp-controller="Stripe" asp-action="CreateCheckoutSession" class="btn btn-warning btn-lg shadow-sm">
+                    <i class="bi bi-star-fill"></i> Upgrade to Premium
+                </a>
+            }
+            else
+            {
+                <span class="badge bg-warning text-dark fs-5 p-2 shadow-sm">
+                    ⭐ Premium Active until @activeMembership.EndDate.ToShortDateString()
+                </span>
+            }
+        }
+    </div>
+
+    <div class="card shadow-lg border-0">
+        <div class="card-body p-4">
+
+            <h4 class="fw-bold text-primary mb-3">Profile Information</h4>
+
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-semibold text-secondary">Full Name</div>
+                <div class="col-sm-9">@Model.FullName</div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-semibold text-secondary">Company Name</div>
+                <div class="col-sm-9">@Model.CompanyName</div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-semibold text-secondary">Website</div>
+                <div class="col-sm-9">
+                    @if (!string.IsNullOrWhiteSpace(Model.CompanyWebsite))
+                    {
+                        string url = Model.CompanyWebsite;
+
+                        if (!url.StartsWith("http://") && !url.StartsWith("https://"))
+                        {
+                            url = "https://" + url;
+                        }
+
+                        <a href="@url" target="_blank" class="text-decoration-none">
+                            <i class="bi bi-globe"></i> @url
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="text-muted">Not provided</span>
+                    }
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-sm-3 fw-semibold text-secondary">Description</div>
+                <div class="col-sm-9">@Model.CompanyDescription</div>
+            </div>
+
+            <div class="row">
+                <div class="col-sm-3 fw-semibold text-secondary">User ID</div>
+                <div class="col-sm-9">@Model.User?.Id</div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="mt-4 d-flex">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary btn-lg">
+            <i class="bi bi-pencil-fill"></i> Edit
+        </a>
+
+    </div>
+
+</div>

@@ -1,0 +1,87 @@
+﻿@model Job_Posting_Platform.Models.JobPost
+
+@{
+    ViewData["Title"] = "Edit Job Post";
+}
+
+<div class="container mt-4">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h4 class="mb-0"><i class="bi bi-pencil-square me-2"></i>Edit Job Post</h4>
+                </div>
+
+                <div class="card-body">
+                    <form asp-action="Edit">
+
+                        <input type="hidden" asp-for="Id" />
+
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Title" class="form-label fw-semibold"></label>
+                            <input asp-for="Title" class="form-control form-control-lg" placeholder="Enter job title" />
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label fw-semibold"></label>
+                            <textarea asp-for="Description" class="form-control" rows="4" placeholder="Write a clear job description"></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Requirements" class="form-label fw-semibold"></label>
+                            <textarea asp-for="Requirements" class="form-control" rows="4" placeholder="Required skills, experience, tools, etc."></textarea>
+                            <span asp-validation-for="Requirements" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Location" class="form-label fw-semibold"></label>
+                            <input asp-for="Location" class="form-control" placeholder="e.g. Beirut, Remote" />
+                            <span asp-validation-for="Location" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="JobType" class="form-label fw-semibold"></label>
+                                <select asp-for="JobType" class="form-select"
+                                        asp-items="Html.GetEnumSelectList<Job_Posting_Platform.Models.JobType>()">
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="JobMode" class="form-label fw-semibold"></label>
+                                <select asp-for="JobMode" class="form-select"
+                                        asp-items="Html.GetEnumSelectList<Job_Posting_Platform.Models.Mode>()">
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 text-end">
+                            <button type="submit" class="btn btn-primary btn-lg px-4">
+                                <i class="bi bi-check-circle me-2"></i>Save Changes
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+
+            </div>
+
+            <div class="text-center mt-3">
+                <a asp-action="Index" class="text-decoration-none">
+                    <i class="bi bi-arrow-left-circle"></i> Back to Job List
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

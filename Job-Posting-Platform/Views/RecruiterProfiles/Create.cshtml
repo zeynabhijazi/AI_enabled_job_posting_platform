@@ -1,0 +1,78 @@
+﻿@model Job_Posting_Platform.Models.RecruiterProfile
+
+@{
+    ViewData["Title"] = "Create Recruiter Profile";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h4 class="mb-0">
+                        <i class="bi bi-person-badge-fill me-2"></i>
+                        Create Recruiter Profile
+                    </h4>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <form asp-action="Create">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <!-- Full Name -->
+                        <div class="mb-3">
+                            <label asp-for="FullName" class="form-label fw-semibold"></label>
+                            <input asp-for="FullName" class="form-control form-control-lg" placeholder="Enter full name" />
+                            <span asp-validation-for="FullName" class="text-danger"></span>
+                        </div>
+
+                        <!-- Company Name -->
+                        <div class="mb-3">
+                            <label asp-for="CompanyName" class="form-label fw-semibold"></label>
+                            <input asp-for="CompanyName" class="form-control form-control-lg" placeholder="Ex: Google, Amazon…" />
+                            <span asp-validation-for="CompanyName" class="text-danger"></span>
+                        </div>
+
+                        <!-- Company Website -->
+                        <div class="mb-3">
+                            <label asp-for="CompanyWebsite" class="form-label fw-semibold"></label>
+                            <input asp-for="CompanyWebsite" class="form-control form-control-lg" placeholder="https://example.com" />
+                            <span asp-validation-for="CompanyWebsite" class="text-danger"></span>
+                        </div>
+
+                        <!-- Company Description -->
+                        <div class="mb-3">
+                            <label asp-for="CompanyDescription" class="form-label fw-semibold"></label>
+                            <textarea asp-for="CompanyDescription" rows="4" class="form-control" placeholder="Write a brief company description..."></textarea>
+                            <span asp-validation-for="CompanyDescription" class="text-danger"></span>
+                        </div>
+
+                        <!-- Submit -->
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-check-circle-fill me-2"></i>Create Profile
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <a asp-action="Index" class="text-decoration-none">
+                    <i class="bi bi-arrow-left-circle me-1"></i> Back to List
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,138 @@
+﻿@model Job_Posting_Platform.Models.JobPost
+
+@{
+    ViewData["Title"] = "Create Job Post";
+}
+
+<div class="container mt-4">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-success text-white py-3">
+                    <h4 class="mb-0">
+                        <i class="bi bi-plus-circle me-2"></i>Create New Job Post
+                    </h4>
+                </div>
+
+                <div class="card-body">
+                    <form asp-action="Create">
+
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <!-- Job Title -->
+                        <div class="mb-3">
+                            <label asp-for="Title" class="form-label fw-semibold"></label>
+                            <input asp-for="Title" class="form-control form-control-lg" placeholder="Job title" />
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label fw-semibold"></label>
+
+                            <div class="input-group">
+                                <textarea asp-for="Description" id="descriptionInput"
+                                          class="form-control" rows="4"
+                                          placeholder="Describe the role, responsibilities, and expectations"></textarea>
+
+                                <button type="button" class="btn btn-outline-success"
+                                        onclick="enhanceDescription()">
+                                    <i class="bi bi-stars"></i> Enhance with AI
+                                </button>
+                            </div>
+
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+
+                        <!-- Requirements -->
+                        <div class="mb-3">
+                            <label asp-for="Requirements" class="form-label fw-semibold"></label>
+                            <textarea asp-for="Requirements" class="form-control" rows="4"
+                                      placeholder="Required skills, experience, and qualifications"></textarea>
+                            <span asp-validation-for="Requirements" class="text-danger"></span>
+                        </div>
+
+                        <!-- Location -->
+                        <div class="mb-3">
+                            <label asp-for="Location" class="form-label fw-semibold"></label>
+                            <input asp-for="Location" class="form-control" placeholder="e.g., Remote, Beirut, Hybrid" />
+                            <span asp-validation-for="Location" class="text-danger"></span>
+                        </div>
+
+                        <!-- Job Type & Mode -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="JobType" class="form-label fw-semibold"></label>
+                                <select asp-for="JobType" class="form-select"
+                                        asp-items="Html.GetEnumSelectList<Job_Posting_Platform.Models.JobType>()">
+                                </select>
+                                <span asp-validation-for="JobType" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="JobMode" class="form-label fw-semibold"></label>
+                                <select asp-for="JobMode" class="form-select"
+                                        asp-items="Html.GetEnumSelectList<Job_Posting_Platform.Models.Mode>()">
+                                </select>
+                                <span asp-validation-for="JobMode" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="text-end mt-4">
+                            <button type="submit" class="btn btn-success btn-lg px-4">
+                                <i class="bi bi-check-circle me-2"></i>Create Job
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+
+            </div>
+
+            <div class="text-center mt-3">
+                <a asp-action="Index" class="text-decoration-none">
+                    <i class="bi bi-arrow-left-circle"></i> Back to Job List
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        async function enhanceDescription() {
+            let desc = document.getElementById("descriptionInput").value;
+
+            if (!desc.trim()) {
+                alert("Please enter a description first.");
+                return;
+            }
+
+            try {
+                const response = await fetch('/JobPosts/EnhanceDescription', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+                    },
+                    body: JSON.stringify({ text: desc })
+                });
+
+                const result = await response.json();
+                document.getElementById("descriptionInput").value = result.enhancedText;
+
+            } catch (error) {
+                console.log(error);
+                alert("AI enhancement failed.");
+            }
+        }
+    </script>
+}
+

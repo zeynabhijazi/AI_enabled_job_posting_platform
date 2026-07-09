@@ -1,0 +1,99 @@
+﻿@model Job_Posting_Platform.Models.JobPost
+
+@{
+    ViewData["Title"] = "Job Details";
+    bool isRecruiter = User.IsInRole("Recruiter");
+    bool isApplicant = User.IsInRole("Applicant");
+    bool alreadyApplied = ViewBag.AlreadyApplied == true;
+}
+
+<div class="container mt-4">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h4 class="mb-0">
+                        <i class="bi bi-file-earmark-text-fill me-2"></i>Job Details
+                    </h4>
+                </div>
+
+                <div class="card-body">
+
+                    <h3 class="fw-bold mb-3">@Model.Title</h3>
+
+                    <div class="mb-3">
+                        <span class="badge bg-primary">@Model.JobType</span>
+                        <span class="badge bg-secondary">@Model.JobMode</span>
+                        <span class="badge bg-light text-dark border ms-2">
+                            <i class="bi bi-calendar-event"></i> @Model.PostedAt.ToShortDateString()
+                        </span>
+                    </div>
+
+                    <hr />
+
+                    <h5 class="fw-semibold">Description</h5>
+                    <p>@Model.Description</p>
+
+                    <hr />
+
+                    <h5 class="fw-semibold">Requirements</h5>
+                    <p>@Model.Requirements</p>
+
+                    <hr />
+
+                    <h5 class="fw-semibold">Location</h5>
+                    <p>
+                        <i class="bi bi-geo-alt-fill text-primary"></i> @Model.Location
+                    </p>
+
+                </div>
+
+                <div class="card-footer bg-light d-flex justify-content-between">
+
+                    @if (isRecruiter)
+                    {
+                        <!-- Recruiter Back -->
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left-circle"></i> Back to List
+                        </a>
+
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">
+                            <i class="bi bi-pencil-square"></i> Edit Job
+                        </a>
+                    }
+                    else
+                    {
+                        <!-- Applicant Back -->
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left-circle"></i> Back to Home
+                        </a>
+
+                        @if (isApplicant)
+                        {
+                            if (!alreadyApplied)
+                            {
+                                <a asp-controller="JobApplications"
+                                   asp-action="Apply"
+                                   asp-route-jobPostId="@Model.Id"
+                                   class="btn btn-success ms-2">
+                                    <i class="bi bi-check-circle-fill"></i> Apply Now
+                                </a>
+                            }
+                            else
+                            {
+                                <button class="btn btn-secondary ms-2" disabled>
+                                    <i class="bi bi-check2-circle"></i> Already Applied
+                                </button>
+                            }
+                        }
+                    }
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>

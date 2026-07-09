@@ -1,0 +1,91 @@
+﻿@model IEnumerable<Job_Posting_Platform.Models.JobApplication>
+
+@{
+    ViewData["Title"] = "My Applications";
+}
+
+<div class="container mt-4">
+
+    <h2 class="fw-bold mb-4">
+        <i class="bi bi-briefcase-fill text-primary"></i> My Job Applications
+    </h2>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info text-center p-4 shadow-sm">
+            <i class="bi bi-info-circle-fill me-2"></i>
+            You haven’t applied for any jobs yet.
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var item in Model)
+            {
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card shadow-sm h-100 border-0">
+
+                        <div class="card-body">
+
+                            <h5 class="card-title fw-bold text-primary">
+                                @item.JobPost.Title
+                            </h5>
+
+                            <p class="text-muted mb-2">
+                                <i class="bi bi-geo-alt-fill me-2"></i>
+                                @item.JobPost.Location
+                            </p>
+
+                            <p class="mb-1">
+                                <i class="bi bi-calendar-check me-2 text-success"></i>
+                                Applied on:
+                                <strong>@item.AppliedAt.ToShortDateString()</strong>
+                            </p>
+
+                            <p class="mb-3">
+                                <i class="bi bi-flag-fill me-2"></i>
+                                Status:
+
+                                @switch (item.Status)
+                                {
+                                    case Job_Posting_Platform.Models.Status.Pending:
+                                        <span class="badge bg-warning text-dark">Pending</span>
+                                        break;
+
+                                    case Job_Posting_Platform.Models.Status.Accepted:
+                                        <span class="badge bg-success">Accepted</span>
+                                        break;
+
+                                    case Job_Posting_Platform.Models.Status.Rejected:
+                                        <span class="badge bg-danger">Rejected</span>
+                                        break;
+
+                                    default:
+                                        <span class="badge bg-secondary">Unknown</span>
+                                        break;
+                                }
+                            </p>
+
+                            <div class="d-flex justify-content-between">
+
+                                <a asp-action="Details"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-outline-secondary btn-sm">
+                                    <i class="bi bi-info-circle"></i> Details
+                                </a>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<style>
+    .card-title {
+        min-height: 48px;
+    }
+</style>

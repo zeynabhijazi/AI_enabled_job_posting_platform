@@ -1,0 +1,208 @@
+﻿@model IEnumerable<Job_Posting_Platform.Models.JobApplication>
+@using Job_Posting_Platform.Models
+
+@{
+    ViewData["Title"] = "Applicants";
+}
+
+<div class="container mt-4">
+    <h3 class="fw-bold mb-3">
+        Applicants for: @ViewBag.JobTitle
+    </h3>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            No applicants yet for this job.
+        </div>
+    }
+    else
+    {
+        <table class="table table-hover table-bordered align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Education</th>
+                    <th>Skills</th>
+                    <th>Experience</th>
+                    <th>Applied At</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var app in Model)
+                {
+                    var profile = app.ApplicantProfile;
+
+                    <tr id="row-@app.Id">
+
+                        <td>@profile.FullName</td>
+                        <td>@profile.Email</td>
+                        <td>@profile.PhoneNumber</td>
+                        <td>@profile.Education</td>
+                        <td style="max-width: 200px;">@profile.Skills</td>
+                        <td>@profile.Experience</td>
+                        <td>@app.AppliedAt.ToLocalTime().ToString("g")</td>
+
+                        <td id="status-@app.Id">
+                            @if (app.Status == Status.Pending)
+                            {
+                                <span class="badge bg-warning">Pending</span>
+                            }
+                            else if (app.Status == Status.Accepted)
+                            {
+                                <span class="badge bg-success">Accepted</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Rejected</span>
+                            }
+                        </td>
+
+                        <td>
+                            @if (app.Status == Status.Pending)
+                            {
+                                <button class="btn btn-primary btn-sm respond-btn"
+                                        data-appid="@app.Id"
+                                        data-fullname="@profile.FullName"
+                                        data-email="@profile.Email"
+                                        data-phone="@profile.PhoneNumber"
+                                        data-education="@profile.Education"
+                                        data-skills="@profile.Skills"
+                                        data-experience="@profile.Experience">
+                                    Respond
+                                </button>
+                            }
+                            else
+                            {
+                                <small class="text-muted">No changes allowed</small>
+                            }
+
+                            <small class="text-muted d-block status-msg" id="msg-@app.Id"></small>
+                        </td>
+
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+
+<!-- 🔽 POPUP WITH USER INFO + STATUS CHANGE 🔽 -->
+<div class="modal fade" id="applicantInfoModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Applicant Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <!-- Applicant main info -->
+                <h4 id="modalName" class="mb-3"></h4>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Email:</strong> <span id="modalEmail"></span></p>
+                        <p><strong>Phone:</strong> <span id="modalPhone"></span></p>
+                        <p><strong>Education:</strong> <span id="modalEducation"></span></p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Skills:</strong><br /><span id="modalSkills"></span></p>
+                        <p><strong>Experience:</strong><br /><span id="modalExperience"></span></p>
+                    </div>
+                </div>
+
+                <hr />
+
+                <!-- Status change section -->
+                <div class="text-center">
+                    <h5>Update Status</h5>
+
+                    <button class="btn btn-success w-100 mb-2 status-option" data-status="Accepted">
+                        🟢 Accept Applicant
+                    </button>
+
+                    <button class="btn btn-danger w-100 status-option" data-status="Rejected">
+                        🔴 Reject Applicant
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let selectedAppId = null;
+
+        // Open popup + fill applicant info
+        document.querySelectorAll(".respond-btn").forEach(btn => {
+            btn.addEventListener("click", function () {
+
+                selectedAppId = this.dataset.appid;
+
+                // Fill modal with info from data-* attributes
+                document.getElementById("modalName").textContent = this.dataset.fullname;
+                document.getElementById("modalEmail").textContent = this.dataset.email;
+                document.getElementById("modalPhone").textContent = this.dataset.phone;
+                document.getElementById("modalEducation").textContent = this.dataset.education;
+                document.getElementById("modalSkills").textContent = this.dataset.skills;
+                document.getElementById("modalExperience").textContent = this.dataset.experience;
+
+                let modal = new bootstrap.Modal(document.getElementById('applicantInfoModal'));
+                modal.show();
+            });
+        });
+
+        // Accept / Reject buttons inside popup
+        document.querySelectorAll(".status-option").forEach(btn => {
+            btn.addEventListener("click", async function () {
+
+                const newStatus = this.dataset.status;
+                const msg = document.getElementById(`msg-${selectedAppId}`);
+                msg.textContent = "Updating...";
+
+                const response = await fetch("/JobPosts/UpdateStatus", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: `id=${selectedAppId}&status=${newStatus}`
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    msg.textContent = data.message;
+                    msg.classList.remove("text-danger");
+                    msg.classList.add("text-success");
+
+                    // Update status badge cell only
+                    const statusCell = document.getElementById(`status-${selectedAppId}`);
+                    statusCell.innerHTML =
+                        newStatus === "Accepted"
+                            ? "<span class='badge bg-success'>Accepted</span>"
+                            : "<span class='badge bg-danger'>Rejected</span>";
+
+                    // Remove Respond button after decision
+                    const respondBtn = document.querySelector(`#row-${selectedAppId} .respond-btn`);
+                    if (respondBtn) respondBtn.remove();
+                } else {
+                    msg.textContent = data.message;
+                    msg.classList.remove("text-success");
+                    msg.classList.add("text-danger");
+                }
+
+                let modal = bootstrap.Modal.getInstance(document.getElementById('applicantInfoModal'));
+                modal.hide();
+            });
+        });
+    </script>
+}

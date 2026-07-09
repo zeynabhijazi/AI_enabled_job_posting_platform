@@ -1,0 +1,141 @@
+﻿@model Job_Posting_Platform.Models.ApplicantProfile
+
+@{
+    ViewData["Title"] = "Edit Applicant Profile";
+}
+
+<h2 class="mb-4 text-center fw-bold">Edit Applicant Profile</h2>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <!-- ===================== PERSONAL INFO ===================== -->
+    <div class="card shadow-sm p-3 mb-4">
+        <h5 class="fw-bold"><i class="bi bi-person-vcard me-1"></i> Personal Information</h5>
+
+        <div class="row mt-3">
+            <div class="col-md-6 mb-3">
+                <label asp-for="FullName" class="fw-semibold"></label>
+                <input asp-for="FullName" class="form-control" required />
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="Email" class="fw-semibold"></label>
+                <input asp-for="Email" class="form-control" required />
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="PhoneNumber" class="fw-semibold"></label>
+                <input asp-for="PhoneNumber" class="form-control" required />
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="LinkedInUrl" class="fw-semibold"></label>
+                <input asp-for="LinkedInUrl" class="form-control" required />
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="PortfolioUrl" class="fw-semibold"></label>
+                <input asp-for="PortfolioUrl" class="form-control" required />
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm p-3 mb-4">
+        <h5 class="fw-bold"><i class="bi bi-mortarboard me-1"></i> Education</h5>
+
+        <div id="educationContainer" class="mt-3"></div>
+
+        <button type="button" class="btn btn-outline-primary btn-sm mt-2" id="addEducationBtn">
+            <i class="bi bi-plus-circle me-1"></i> Add Education
+        </button>
+
+        <textarea asp-for="Education" id="EducationHidden" class="d-none"></textarea>
+    </div>
+
+    <div class="card shadow-sm p-3 mb-4">
+        <h5 class="fw-bold"><i class="bi bi-lightbulb me-1"></i> Skills</h5>
+
+        <div id="skillsContainer" class="mt-3"></div>
+
+        <button type="button" class="btn btn-outline-primary btn-sm mt-2" id="addSkillBtn">
+            <i class="bi bi-plus-circle me-1"></i> Add Skill
+        </button>
+
+        <textarea asp-for="Skills" id="SkillsHidden" class="d-none"></textarea>
+    </div>
+
+    <div class="card shadow-sm p-3 mb-4">
+        <h5 class="fw-bold"><i class="bi bi-briefcase me-1"></i> Experience</h5>
+
+        <div id="experienceContainer" class="mt-3"></div>
+
+        <button type="button" class="btn btn-outline-primary btn-sm mt-2" id="addExperienceBtn">
+            <i class="bi bi-plus-circle me-1"></i> Add Experience
+        </button>
+
+        <textarea asp-for="Experience" id="ExperienceHidden" class="d-none"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-lg w-100" onclick="prepareSubmission()">
+        <i class="bi bi-check-circle me-1"></i> Save Changes
+    </button>
+</form>
+
+<div class="mt-3 text-center">
+    <a asp-action="Details" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Back to List
+    </a>
+</div>
+
+@section Scripts {
+    <script>
+
+        function createItemInput(value = "", containerId) {
+            const div = document.createElement("div");
+            div.className = "input-group mb-2";
+
+            div.innerHTML = `
+                <input type="text" class="form-control" value="${value}" required>
+                <button type="button" class="btn btn-outline-danger remove-btn">
+                    <i class="bi bi-trash"></i>
+                </button>
+            `;
+
+            div.querySelector(".remove-btn").onclick = () => div.remove();
+            document.getElementById(containerId).appendChild(div);
+        }
+
+        document.getElementById("addEducationBtn").onclick = () =>
+            createItemInput("", "educationContainer");
+
+        document.getElementById("addSkillBtn").onclick = () =>
+            createItemInput("", "skillsContainer");
+
+        document.getElementById("addExperienceBtn").onclick = () =>
+            createItemInput("", "experienceContainer");
+
+        window.onload = function () {
+
+            const eduList = (`@Model.Education`.split(',').map(i => i.trim()).filter(i => i !== ""));
+            const skillsList = (`@Model.Skills`.split(',').map(s => s.trim()).filter(i => i !== ""));
+            const expList = (`@Model.Experience`.split(',').map(i => i.trim()).filter(i => i !== ""));
+
+            eduList.forEach(e => createItemInput(e, "educationContainer"));
+            skillsList.forEach(s => createItemInput(s, "skillsContainer"));
+            expList.forEach(ex => createItemInput(ex, "experienceContainer"));
+        }
+
+        function prepareSubmission() {
+
+            EducationHidden.value = [...document.querySelectorAll("#educationContainer input")]
+                .map(i => i.value.trim()).filter(x => x).join(", ");
+
+            SkillsHidden.value = [...document.querySelectorAll("#skillsContainer input")]
+                .map(i => i.value.trim()).filter(x => x).join(", ");
+
+            ExperienceHidden.value = [...document.querySelectorAll("#experienceContainer input")]
+                .map(i => i.value.trim()).filter(x => x).join(", ");
+        }
+    </script>
+}
